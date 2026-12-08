@@ -1,0 +1,114 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Created with Jaspersoft Studio version 6.21.5.final using JasperReports Library version 6.21.5-74d586df47b25dbd05bd0957999819196e59934a  -->
+<jasperReport xmlns="http://jasperreports.sourceforge.net/jasperreports" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://jasperreports.sourceforge.net/jasperreports http://jasperreports.sourceforge.net/xsd/jasperreport.xsd" name="Blank_A4" pageWidth="595" pageHeight="842" columnWidth="555" leftMargin="20" rightMargin="20" topMargin="20" bottomMargin="20" uuid="39d7b953-418f-49e4-b9d6-4cedebebc3df">
+	<property name="com.jaspersoft.studio.data.sql.tables" value=""/>
+	<property name="com.jaspersoft.studio.data.defaultdataadapter" value="QuizGen Answers"/>
+	<parameter name="quiz_name" class="java.lang.String"/>
+	<parameter name="marks" class="java.lang.String"/>
+	<parameter name="Qno" class="java.lang.String"/>
+	<parameter name="question" class="java.lang.String"/>
+	<parameter name="answer" class="java.lang.String"/>
+	<parameter name="correctness" class="java.lang.String"/>
+	<queryString language="SQL">
+		<![CDATA[]]>
+	</queryString>
+	<field name="qno" class="java.lang.String"/>
+	<field name="question" class="java.lang.String"/>
+	<field name="answer" class="java.lang.String"/>
+	<field name="correctness" class="java.lang.String"/>
+	<field name="correct_ans" class="java.lang.String"/>
+	<background>
+		<band splitType="Stretch"/>
+	</background>
+	<title>
+		<band height="79" splitType="Stretch">
+			<textField>
+				<reportElement x="-20" y="24" width="595" height="30" uuid="f8d924ff-105b-43d8-81c3-94d963278cd7"/>
+				<textElement textAlignment="Center">
+					<font size="22"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$P{quiz_name}]]></textFieldExpression>
+			</textField>
+		</band>
+	</title>
+	<pageHeader>
+		<band height="50" splitType="Stretch">
+			<textField>
+				<reportElement x="410" y="10" width="150" height="30" forecolor="#2F732A" uuid="78274210-c72f-4800-b294-57e958fa1767"/>
+				<textElement>
+					<font size="16"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$P{marks}]]></textFieldExpression>
+			</textField>
+			<staticText>
+				<reportElement x="340" y="10" width="70" height="30" uuid="a04c80d6-fd4d-4537-830b-9d2aed9e0455"/>
+				<textElement>
+					<font size="16"/>
+				</textElement>
+				<text><![CDATA[Marks : ]]></text>
+			</staticText>
+		</band>
+	</pageHeader>
+	<columnHeader>
+		<band splitType="Stretch"/>
+	</columnHeader>
+	<detail>
+		<band height="131" splitType="Stretch">
+			<textField>
+				<reportElement x="-10" y="10" width="60" height="30" uuid="fc58fe25-89e8-4957-9cc6-654cd53fc895"/>
+				<textElement verticalAlignment="Middle">
+					<font size="12"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{qno}]]></textFieldExpression>
+			</textField>
+			<textField>
+				<reportElement x="60" y="10" width="500" height="30" uuid="22637639-1f98-45ee-82fe-c89adf806978"/>
+				<textElement verticalAlignment="Middle">
+					<font size="12"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{question}]]></textFieldExpression>
+			</textField>
+			<line>
+				<reportElement x="60" y="100" width="190" height="1" uuid="37f67b71-30dd-46c9-a995-dc5074a294ae"/>
+			</line>
+			<textField>
+				<reportElement x="60" y="60" width="190" height="30" forecolor="#182B69" uuid="6cb404da-b8a6-486b-9f62-982f3e4f523d"/>
+				<textElement verticalAlignment="Middle">
+					<font size="12"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{answer}]]></textFieldExpression>
+			</textField>
+			<textField>
+				<reportElement x="290" y="60" width="100" height="30" forecolor="#EB343A" uuid="b8ba9200-2877-4614-bc8e-77be8aea75a7"/>
+				<textElement verticalAlignment="Middle">
+					<font size="14"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{correctness}]]></textFieldExpression>
+			</textField>
+			<textField>
+				<reportElement x="420" y="90" width="140" height="30" forecolor="#338F38" uuid="0180c5d1-c2da-4107-8855-45b186cf16ac">
+					<property name="com.jaspersoft.studio.spreadsheet.connectionID" value="ffeb7d03-c84a-4ab9-8e90-e5048ce8de6f"/>
+				</reportElement>
+				<textElement>
+					<font size="14"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{correct_ans}]]></textFieldExpression>
+			</textField>
+		</band>
+	</detail>
+	<columnFooter>
+		<band splitType="Stretch"/>
+	</columnFooter>
+	<pageFooter>
+		<band splitType="Stretch"/>
+	</pageFooter>
+	<summary>
+		<band height="43" splitType="Stretch">
+			<staticText>
+				<reportElement x="-20" y="13" width="595" height="30" uuid="31563fe9-3770-4d1a-96f2-f271144af56d"/>
+				<textElement textAlignment="Center" verticalAlignment="Middle"/>
+				<text><![CDATA[This is a computer generated question paper]]></text>
+			</staticText>
+		</band>
+	</summary>
+</jasperReport>

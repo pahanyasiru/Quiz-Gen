@@ -6,6 +6,7 @@ import java.io.FileInputStream;
 import java.util.Properties;
 import java.sql.ResultSet;
 import static lk.geniusgen.quizgen.util.AppIconUtil.applyIcon;
+import lk.geniusgen.quizgen.util.UserSession;
 import lk.geniusgen.quizgen.connection.OfflineConnection;
 
 public class SplashScreen extends javax.swing.JFrame {
@@ -92,6 +93,7 @@ public class SplashScreen extends javax.swing.JFrame {
                             + " `password` ='" + password + "'";
                     ResultSet r = OfflineConnection.executeSearch(query);
                     if (r.next()) {
+                        UserSession.setUserId(r.getInt("id"));
                         System.out.println("he's registered");
                         alreadyLogged = true;
                     } else {

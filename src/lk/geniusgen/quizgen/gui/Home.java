@@ -382,6 +382,9 @@ public class Home extends javax.swing.JFrame {
         exploreBtn.setBackground(new Color (255,255,255));
         myResultsBtn.setBackground(new Color (255,255,255));
         settingsBtn.setBackground(new Color (235,235,235));
+        if (settingsPanel != null) {
+            settingsPanel.loadProfile();
+        }
         this.panelLayout.show(panelSpace , "sp");
     }//GEN-LAST:event_settingsBtnActionPerformed
 

@@ -1,0 +1,102 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Created with Jaspersoft Studio version 6.21.5.final using JasperReports Library version 6.21.5-74d586df47b25dbd05bd0957999819196e59934a  -->
+<jasperReport xmlns="http://jasperreports.sourceforge.net/jasperreports" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://jasperreports.sourceforge.net/jasperreports http://jasperreports.sourceforge.net/xsd/jasperreport.xsd" name="Quiz_Gen_Quiz_Report" pageWidth="595" pageHeight="842" columnWidth="555" leftMargin="20" rightMargin="20" topMargin="20" bottomMargin="20" uuid="cca276df-d3c1-4816-95e3-46a9d9dcd3a9">
+	<property name="com.jaspersoft.studio.data.sql.tables" value=""/>
+	<property name="com.jaspersoft.studio.data.defaultdataadapter" value="QuizGen Answers"/>
+	<parameter name="quiz_name" class="java.lang.String"/>
+	<parameter name="student_name" class="java.lang.String"/>
+	<parameter name="marks" class="java.lang.String"/>
+	<parameter name="quiz_status" class="java.lang.String"/>
+	<queryString language="SQL">
+		<![CDATA[]]>
+	</queryString>
+	<background>
+		<band splitType="Stretch"/>
+	</background>
+	<title>
+		<band height="79" splitType="Stretch">
+			<staticText>
+				<reportElement x="-20" y="14" width="595" height="50" uuid="41ea3a34-a1f8-4e39-a332-88e2ab64737a"/>
+				<textElement textAlignment="Center">
+					<font fontName="Arial Black" size="29" isBold="true"/>
+				</textElement>
+				<text><![CDATA[Student Report]]></text>
+			</staticText>
+		</band>
+	</title>
+	<pageHeader>
+		<band height="213" splitType="Stretch">
+			<staticText>
+				<reportElement x="-10" y="30" width="230" height="30" uuid="9cf863a3-daca-4353-ba07-d7ef21cb148b"/>
+				<textElement>
+					<font size="21"/>
+				</textElement>
+				<text><![CDATA[Student Name	        : ]]></text>
+			</staticText>
+			<staticText>
+				<reportElement x="-10" y="70" width="230" height="30" uuid="01f50821-971d-4e36-a932-8c2a316a9016"/>
+				<textElement>
+					<font size="21"/>
+				</textElement>
+				<text><![CDATA[Examination Name	 : ]]></text>
+			</staticText>
+			<staticText>
+				<reportElement x="-10" y="115" width="230" height="30" uuid="4abfa3a6-2ec9-4ba8-a30b-3e4a969094d1"/>
+				<textElement>
+					<font size="21"/>
+				</textElement>
+				<text><![CDATA[Marks                       	 : ]]></text>
+			</staticText>
+			<staticText>
+				<reportElement x="-10" y="156" width="230" height="30" uuid="2fe41e66-3e47-454f-bea6-cb56fdeecc26"/>
+				<textElement>
+					<font size="21"/>
+				</textElement>
+				<text><![CDATA[Pass / Fail              	 : ]]></text>
+			</staticText>
+			<textField>
+				<reportElement x="240" y="70" width="310" height="30" forecolor="#363232" uuid="7b5a227e-83a7-4662-8668-876fab44509d"/>
+				<textElement verticalAlignment="Middle">
+					<font size="19"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$P{quiz_name}]]></textFieldExpression>
+			</textField>
+			<textField>
+				<reportElement x="240" y="30" width="310" height="30" forecolor="#363232" uuid="0f009e94-69ea-499d-a359-ce66c5f6495e"/>
+				<textElement verticalAlignment="Middle">
+					<font size="19"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$P{student_name}]]></textFieldExpression>
+			</textField>
+			<textField>
+				<reportElement x="240" y="115" width="310" height="30" forecolor="#363232" uuid="43d6527f-b1f6-414a-b9cd-2213b81dd63f"/>
+				<textElement verticalAlignment="Middle">
+					<font size="19"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$P{marks}]]></textFieldExpression>
+			</textField>
+			<textField>
+				<reportElement x="240" y="156" width="310" height="30" forecolor="#363232" uuid="77fa1aea-0f38-42ba-8e77-a4770a623a04"/>
+				<textElement verticalAlignment="Middle">
+					<font size="19"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$P{quiz_status}]]></textFieldExpression>
+			</textField>
+		</band>
+	</pageHeader>
+	<columnHeader>
+		<band height="18" splitType="Stretch"/>
+	</columnHeader>
+	<detail>
+		<band splitType="Stretch"/>
+	</detail>
+	<columnFooter>
+		<band height="1" splitType="Stretch"/>
+	</columnFooter>
+	<pageFooter>
+		<band height="1" splitType="Stretch"/>
+	</pageFooter>
+	<summary>
+		<band height="11" splitType="Stretch"/>
+	</summary>
+</jasperReport>

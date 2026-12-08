@@ -10,6 +10,7 @@ import lk.geniusgen.quizgen.connection.OfflineConnection;
 import lk.geniusgen.quizgen.entity.SecurityQuestions;
 import lk.geniusgen.quizgen.gui.Home;
 import lk.geniusgen.quizgen.gui.LogIn;
+import lk.geniusgen.quizgen.util.UserSession;
 import lk.geniusgen.quizgen.validation.Validator;
 
 public class AddSecurityQuestion extends javax.swing.JPanel {
@@ -228,6 +229,7 @@ public class AddSecurityQuestion extends javax.swing.JPanel {
             ps.setInt(2, selectedEnum.getId());
             ps.setString(3, answer.trim());
             ps.executeUpdate();
+            UserSession.setUserId(userId);
             Home home = new Home();
             home.setVisible(true);
             parent.dispose();
@@ -241,6 +243,17 @@ public class AddSecurityQuestion extends javax.swing.JPanel {
     }//GEN-LAST:event_addQButtonActionPerformed
 
     private void jLabel3MouseClicked(java.awt.event.MouseEvent evt) {//GEN-FIRST:event_jLabel3MouseClicked
+        try (PreparedStatement ps = OfflineConnection.startConnection().prepareStatement(
+                "SELECT `id` FROM `offline_user` WHERE `email`=?")) {
+            ps.setString(1, email);
+            try (ResultSet rs = ps.executeQuery()) {
+                if (rs.next()) {
+                    UserSession.setUserId(rs.getInt("id"));
+                }
+            }
+        } catch (SQLException e) {
+            e.printStackTrace();
+        }
         Home home = new Home();
         home.setVisible(true);
         parent.dispose();

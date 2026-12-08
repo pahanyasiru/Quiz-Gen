@@ -9,6 +9,8 @@ import java.sql.SQLException;
 import javax.swing.JOptionPane;
 import lk.geniusgen.quizgen.connection.OfflineConnection;
 import lk.geniusgen.quizgen.gui.Home;
+import lk.geniusgen.quizgen.util.AppLogger;
+import lk.geniusgen.quizgen.util.UserSession;
 
 public class LogInPanel extends javax.swing.JPanel {
 
@@ -183,6 +185,8 @@ public class LogInPanel extends javax.swing.JPanel {
             ResultSet rs = OfflineConnection.executeSearch("SELECT * FROM `offline_user` "
                     + "WHERE `email`='" + email + "' AND `password`='" + password + "'");
             if (rs.next()) {
+                UserSession.setUserId(rs.getInt("id"));
+                AppLogger.logInfo("User logged in: " + email);
                 JOptionPane.showMessageDialog(null,
                         "Login was successful",
                         "Welcome Back!", JOptionPane.INFORMATION_MESSAGE);
@@ -191,11 +195,13 @@ public class LogInPanel extends javax.swing.JPanel {
                 home.setVisible(true);
                 logInMainScreen.dispose();
             } else {
+                AppLogger.logInfo("Failed login attempt: " + email);
                 JOptionPane.showMessageDialog(null,
                         "Incorrect email or password.",
                         "Login Failed", JOptionPane.ERROR_MESSAGE);
             }
         } catch (SQLException e) {
+            AppLogger.logError("Login SQL error for: " + email, e);
             e.printStackTrace();
         }
     }//GEN-LAST:event_logInButtonActionPerformed

@@ -4,14 +4,23 @@
  */
 package lk.geniusgen.quizgen.panels;
 
+import com.formdev.flatlaf.FlatClientProperties;
+import com.formdev.flatlaf.extras.FlatSVGIcon;
 import java.io.InputStream;
+import java.sql.PreparedStatement;
+import java.sql.ResultSet;
+import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 import javax.swing.JOptionPane;
+import lk.geniusgen.quizgen.connection.OfflineConnection;
 import lk.geniusgen.quizgen.gui.QuizPlayArea;
+import lk.geniusgen.quizgen.util.AppLogger;
 import net.sf.jasperreports.engine.JREmptyDataSource;
 import net.sf.jasperreports.engine.JasperFillManager;
 import net.sf.jasperreports.engine.JasperPrint;
+import net.sf.jasperreports.engine.data.JRMapCollectionDataSource;
 import net.sf.jasperreports.view.JasperViewer;
 
 /**
@@ -22,26 +31,33 @@ public class QuizFinished extends javax.swing.JPanel {
 
     private QuizPlayArea parent;
     private int attemptId;
+    private int scorePercentage;
+    private List<Map<String, ?>> paperRows = new ArrayList<>();
 
-    /**
-     * Creates new form QuizFinished
-     */
     public QuizFinished() {
         initComponents();
         init();
     }
 
     public QuizFinished(QuizPlayArea parent, int attemptId, String quizName, int scorePercentage, int correctCount, int totalQuestions) {
+        this(parent, attemptId, quizName, scorePercentage, correctCount, totalQuestions, new ArrayList<>());
+    }
+
+    public QuizFinished(QuizPlayArea parent, int attemptId, String quizName, int scorePercentage, int correctCount, int totalQuestions, List<Map<String, ?>> paperRows) {
         initComponents();
         init();
         this.parent = parent;
         this.attemptId = attemptId;
+        this.scorePercentage = scorePercentage;
+        this.paperRows = (paperRows != null) ? paperRows : new ArrayList<>();
         quizNameTxt.setText(quizName);
         marksTxt.setText(scorePercentage + "/100 (" + correctCount + "/" + totalQuestions + " Correct)");
     }
 
     private void init() {
-        reportCardBtn.addActionListener(this::reportCardBtnActionPerformed);
+        viewPaperBtn.putClientProperty(FlatClientProperties.STYLE, "arc: 15");
+        reportCardBtn.putClientProperty(FlatClientProperties.STYLE, "arc: 15");
+        jLabel2.setIcon(new FlatSVGIcon("lk/geniusgen/quizgen/img/confetti.svg", 220, 320));
     }
 
     /**
@@ -61,6 +77,9 @@ public class QuizFinished extends javax.swing.JPanel {
         viewPaperBtn = new javax.swing.JButton();
         jPanel3 = new javax.swing.JPanel();
         reportCardBtn = new javax.swing.JButton();
+        jLabel1 = new javax.swing.JLabel();
+        jPanel4 = new javax.swing.JPanel();
+        jLabel2 = new javax.swing.JLabel();
 
         jPanel1.setBackground(new java.awt.Color(255, 255, 255));
 
@@ -68,7 +87,7 @@ public class QuizFinished extends javax.swing.JPanel {
         quizNameTxt.setHorizontalAlignment(javax.swing.SwingConstants.CENTER);
         quizNameTxt.setText("Quiz Name");
 
-        marksTxt.setFont(new java.awt.Font("Segoe UI", 0, 24)); // NOI18N
+        marksTxt.setFont(new java.awt.Font("Segoe UI", 0, 55)); // NOI18N
         marksTxt.setHorizontalAlignment(javax.swing.SwingConstants.CENTER);
         marksTxt.setText("80/100");
 
@@ -96,9 +115,8 @@ public class QuizFinished extends javax.swing.JPanel {
         jPanel2Layout.setVerticalGroup(
             jPanel2Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
             .addGroup(jPanel2Layout.createSequentialGroup()
-                .addGap(23, 23, 23)
-                .addComponent(viewPaperBtn, javax.swing.GroupLayout.PREFERRED_SIZE, 41, javax.swing.GroupLayout.PREFERRED_SIZE)
-                .addContainerGap(36, Short.MAX_VALUE))
+                .addComponent(viewPaperBtn, javax.swing.GroupLayout.PREFERRED_SIZE, 54, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addGap(0, 29, Short.MAX_VALUE))
         );
 
         jPanel3.setBackground(new java.awt.Color(255, 255, 255));
@@ -108,6 +126,7 @@ public class QuizFinished extends javax.swing.JPanel {
         reportCardBtn.setForeground(new java.awt.Color(255, 255, 255));
         reportCardBtn.setText("Report Card");
         reportCardBtn.setBorder(null);
+        reportCardBtn.addActionListener(this::reportCardBtnActionPerformed);
 
         javax.swing.GroupLayout jPanel3Layout = new javax.swing.GroupLayout(jPanel3);
         jPanel3.setLayout(jPanel3Layout);
@@ -121,9 +140,33 @@ public class QuizFinished extends javax.swing.JPanel {
         jPanel3Layout.setVerticalGroup(
             jPanel3Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
             .addGroup(jPanel3Layout.createSequentialGroup()
-                .addGap(21, 21, 21)
-                .addComponent(reportCardBtn, javax.swing.GroupLayout.PREFERRED_SIZE, 41, javax.swing.GroupLayout.PREFERRED_SIZE)
-                .addContainerGap(38, Short.MAX_VALUE))
+                .addComponent(reportCardBtn, javax.swing.GroupLayout.PREFERRED_SIZE, 53, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addGap(0, 0, Short.MAX_VALUE))
+        );
+
+        jLabel1.setFont(new java.awt.Font("Segoe UI", 0, 24)); // NOI18N
+        jLabel1.setForeground(new java.awt.Color(0, 204, 0));
+        jLabel1.setHorizontalAlignment(javax.swing.SwingConstants.CENTER);
+        jLabel1.setText("Well Done! Your Score is,");
+
+        jPanel4.setBackground(new java.awt.Color(255, 255, 255));
+
+        jLabel2.setHorizontalAlignment(javax.swing.SwingConstants.CENTER);
+
+        javax.swing.GroupLayout jPanel4Layout = new javax.swing.GroupLayout(jPanel4);
+        jPanel4.setLayout(jPanel4Layout);
+        jPanel4Layout.setHorizontalGroup(
+            jPanel4Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+            .addGroup(jPanel4Layout.createSequentialGroup()
+                .addContainerGap()
+                .addComponent(jLabel2, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))
+        );
+        jPanel4Layout.setVerticalGroup(
+            jPanel4Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+            .addGroup(jPanel4Layout.createSequentialGroup()
+                .addContainerGap()
+                .addComponent(jLabel2, javax.swing.GroupLayout.DEFAULT_SIZE, 108, Short.MAX_VALUE)
+                .addContainerGap())
         );
 
         javax.swing.GroupLayout jPanel1Layout = new javax.swing.GroupLayout(jPanel1);
@@ -133,13 +176,18 @@ public class QuizFinished extends javax.swing.JPanel {
             .addComponent(quizNameTxt, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
             .addComponent(marksTxt, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
             .addGroup(javax.swing.GroupLayout.Alignment.TRAILING, jPanel1Layout.createSequentialGroup()
-                .addContainerGap(javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
-                .addComponent(jButton1)
-                .addContainerGap())
-            .addGroup(javax.swing.GroupLayout.Alignment.TRAILING, jPanel1Layout.createSequentialGroup()
                 .addComponent(jPanel2, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
                 .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
                 .addComponent(jPanel3, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
+            .addComponent(jLabel1, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+            .addGroup(javax.swing.GroupLayout.Alignment.TRAILING, jPanel1Layout.createSequentialGroup()
+                .addContainerGap()
+                .addGroup(jPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                    .addGroup(javax.swing.GroupLayout.Alignment.TRAILING, jPanel1Layout.createSequentialGroup()
+                        .addGap(0, 0, Short.MAX_VALUE)
+                        .addComponent(jButton1))
+                    .addComponent(jPanel4, javax.swing.GroupLayout.Alignment.TRAILING, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))
+                .addContainerGap())
         );
         jPanel1Layout.setVerticalGroup(
             jPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
@@ -148,13 +196,18 @@ public class QuizFinished extends javax.swing.JPanel {
                 .addComponent(jButton1)
                 .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
                 .addComponent(quizNameTxt, javax.swing.GroupLayout.PREFERRED_SIZE, 72, javax.swing.GroupLayout.PREFERRED_SIZE)
-                .addGap(173, 173, 173)
-                .addComponent(marksTxt, javax.swing.GroupLayout.PREFERRED_SIZE, 47, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+                .addComponent(jPanel4, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+                .addComponent(jLabel1, javax.swing.GroupLayout.PREFERRED_SIZE, 49, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+                .addComponent(marksTxt, javax.swing.GroupLayout.PREFERRED_SIZE, 114, javax.swing.GroupLayout.PREFERRED_SIZE)
                 .addGap(18, 18, 18)
-                .addGroup(jPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                .addGroup(jPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING, false)
                     .addComponent(jPanel2, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
-                    .addComponent(jPanel3, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
-                .addContainerGap(31, Short.MAX_VALUE))
+                    .addGroup(jPanel1Layout.createSequentialGroup()
+                        .addComponent(jPanel3, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+                        .addContainerGap())))
         );
 
         javax.swing.GroupLayout layout = new javax.swing.GroupLayout(this);
@@ -170,27 +223,31 @@ public class QuizFinished extends javax.swing.JPanel {
     }// </editor-fold>//GEN-END:initComponents
 
     private void viewPaperBtnActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_viewPaperBtnActionPerformed
-        // TODO add your handling code here:
-    }//GEN-LAST:event_viewPaperBtnActionPerformed
-
-    private void reportCardBtnActionPerformed(java.awt.event.ActionEvent evt) {
         try {
-            InputStream reportStream = getClass().getResourceAsStream("/lk/geniusgen/quizgen/reports/Blank_A4.jasper");
-            if (reportStream == null) {
-                JOptionPane.showMessageDialog(this, "Report file not found.", "Error", JOptionPane.ERROR_MESSAGE);
+            InputStream fileReport = getClass().getResourceAsStream("/lk/geniusgen/quizgen/reports/Quiz_Gen_Paper.jasper");
+            if (fileReport == null) {
+                JOptionPane.showMessageDialog(this, "Paper not found.", "Error", JOptionPane.ERROR_MESSAGE);
                 return;
             }
-            Map<String, Object> params = new HashMap<>();
-            params.put("quiz_name", quizNameTxt.getText());
-            params.put("marks", marksTxt.getText());
 
-            JasperPrint jasperPrint = JasperFillManager.fillReport(reportStream, params, new JREmptyDataSource());
-            JasperViewer.viewReport(jasperPrint, false);
-        } catch (Exception e) {
+            HashMap<String, Object> param = new HashMap<>();
+            param.put("quiz_name", quizNameTxt.getText());
+            param.put("marks", marksTxt.getText());
+
+            JRMapCollectionDataSource dataSource = new JRMapCollectionDataSource(paperRows);
+            JasperPrint fillReport = JasperFillManager.fillReport(fileReport, param, dataSource);
+            JasperViewer viewer = new JasperViewer(fillReport, false);
+            viewer.setAlwaysOnTop(true);
+            viewer.setVisible(true);
+            viewer.toFront();
+            viewer.requestFocus();
+        } catch (Throwable e) {
+            AppLogger.logError("Failed to load paper report", e);
             e.printStackTrace();
-            JOptionPane.showMessageDialog(this, "Failed to load report: " + e.getMessage(), "Error", JOptionPane.ERROR_MESSAGE);
+            JOptionPane.showMessageDialog(this, "Failed to load paper: " + e.getClass().getName() + " - " + e.getMessage(), "Error", JOptionPane.ERROR_MESSAGE);
         }
-    }
+    }//GEN-LAST:event_viewPaperBtnActionPerformed
+
 
     private void jButton1ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jButton1ActionPerformed
         if (parent != null) {
@@ -198,12 +255,57 @@ public class QuizFinished extends javax.swing.JPanel {
         }
     }//GEN-LAST:event_jButton1ActionPerformed
 
+    private void reportCardBtnActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_reportCardBtnActionPerformed
+        try {
+            String studentName = "Student";
+            if (attemptId > 0) {
+                try (PreparedStatement ps = OfflineConnection.startConnection().prepareStatement(
+                        "SELECT u.name FROM user_attempts_a_quiz a INNER JOIN offline_user u ON a.offline_user_id = u.id WHERE a.id = ?")) {
+                    ps.setInt(1, attemptId);
+                    try (ResultSet rs = ps.executeQuery()) {
+                        if (rs.next()) {
+                            studentName = rs.getString("name");
+                        }
+                    }
+                }
+            }
+
+            String quizStatus = (scorePercentage >= 50) ? "Pass" : "Fail";
+
+            InputStream fileReport = getClass().getResourceAsStream("/lk/geniusgen/quizgen/reports/Quiz_Gen_Quiz_Report.jasper");
+            if (fileReport == null) {
+                JOptionPane.showMessageDialog(this, "Report file not found.", "Error", JOptionPane.ERROR_MESSAGE);
+                return;
+            }
+
+            HashMap<String, Object> param = new HashMap<>();
+            param.put("quiz_name", quizNameTxt.getText());
+            param.put("student_name", studentName);
+            param.put("marks", marksTxt.getText());
+            param.put("quiz_status", quizStatus);
+
+            JasperPrint fillReport = JasperFillManager.fillReport(fileReport, param, new JREmptyDataSource());
+            JasperViewer viewer = new JasperViewer(fillReport, false);
+            viewer.setAlwaysOnTop(true);
+            viewer.setVisible(true);
+            viewer.toFront();
+            viewer.requestFocus();
+        } catch (Throwable e) {
+            AppLogger.logError("Failed to load report card", e);
+            e.printStackTrace();
+            JOptionPane.showMessageDialog(this, "Failed to load report: " + e.getClass().getName() + " - " + e.getMessage(), "Error", JOptionPane.ERROR_MESSAGE);
+        }
+    }//GEN-LAST:event_reportCardBtnActionPerformed
+
 
     // Variables declaration - do not modify//GEN-BEGIN:variables
     private javax.swing.JButton jButton1;
+    private javax.swing.JLabel jLabel1;
+    private javax.swing.JLabel jLabel2;
     private javax.swing.JPanel jPanel1;
     private javax.swing.JPanel jPanel2;
     private javax.swing.JPanel jPanel3;
+    private javax.swing.JPanel jPanel4;
     private javax.swing.JLabel marksTxt;
     private javax.swing.JLabel quizNameTxt;
     private javax.swing.JButton reportCardBtn;

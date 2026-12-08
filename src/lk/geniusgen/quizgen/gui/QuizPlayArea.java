@@ -18,6 +18,7 @@ import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.ArrayList;
 import java.util.Vector;
 import javax.swing.JOptionPane;
@@ -28,6 +29,7 @@ import lk.geniusgen.quizgen.panels.PlayAreaShortAns;
 import lk.geniusgen.quizgen.panels.PlayAreaTrueFalse;
 import lk.geniusgen.quizgen.panels.QuizFinished;
 import lk.geniusgen.quizgen.util.AppIconUtil;
+import lk.geniusgen.quizgen.util.AppLogger;
 
 public class QuizPlayArea extends javax.swing.JFrame {
 
@@ -313,21 +315,6 @@ public class QuizPlayArea extends javax.swing.JFrame {
         previousBtn.setPreferredSize(new java.awt.Dimension(120, 48));
         nextBtn.setPreferredSize(new java.awt.Dimension(120, 48));
         jPanel5.add(previousBtn, java.awt.BorderLayout.WEST);
-
-        javax.swing.JButton quitBtn = new javax.swing.JButton("Quit Quiz");
-        quitBtn.setFont(new java.awt.Font("Segoe UI Semibold", 0, 16));
-        quitBtn.setForeground(new Color(185, 28, 28));
-        quitBtn.setBackground(new Color(254, 242, 242));
-        quitBtn.putClientProperty(FlatClientProperties.STYLE, "arc: 16; borderWidth: 1; borderColor: #FCA5A5;");
-        quitBtn.setPreferredSize(new java.awt.Dimension(130, 45));
-        quitBtn.setFocusPainted(false);
-        quitBtn.addActionListener(e -> confirmExit());
-
-        javax.swing.JPanel centerBar = new javax.swing.JPanel(new java.awt.FlowLayout(java.awt.FlowLayout.CENTER, 0, 0));
-        centerBar.setOpaque(false);
-        centerBar.add(quitBtn);
-        jPanel5.add(centerBar, java.awt.BorderLayout.CENTER);
-
         jPanel5.add(nextBtn, java.awt.BorderLayout.EAST);
 
         getRootPane().registerKeyboardAction(
@@ -648,8 +635,49 @@ public class QuizPlayArea extends javax.swing.JFrame {
             }
         }
 
-        int scorePercentage = (totalQuestions > 0) ? (int) Math.round(((double) correctCount / totalQuestions) * 100) : 0;
+        int scorePercentage = calculateScorePercentage(correctCount, totalQuestions);
         int attemptId = 0;
+
+        List<Map<String, ?>> paperRows = new ArrayList<>();
+        for (int i = 0; i < questions.size() && i < questionPanels.size(); i++) {
+            Question q = questions.get(i);
+            javax.swing.JPanel panel = questionPanels.get(i);
+            boolean correct = false;
+            String userAns = "";
+            if (panel instanceof PlayAreaMCQ) {
+                PlayAreaMCQ mcq = (PlayAreaMCQ) panel;
+                correct = mcq.isCorrect();
+                userAns = mcq.getSelectedAnswer();
+            } else if (panel instanceof PlayAreaTrueFalse) {
+                PlayAreaTrueFalse tf = (PlayAreaTrueFalse) panel;
+                correct = tf.isCorrect();
+                userAns = tf.getSelectedAnswerText();
+            } else if (panel instanceof PlayAreaShortAns) {
+                PlayAreaShortAns sa = (PlayAreaShortAns) panel;
+                correct = sa.isCorrect();
+                userAns = sa.getSelectedAnswer();
+            }
+            if (userAns == null || userAns.isBlank()) {
+                userAns = "(Not answered)";
+            }
+
+            String correctAnsText = "";
+            if (!correct) {
+                if (q.getQuestionType() == 2) {
+                    correctAnsText = q.isTrueOrFalse() ? "True" : "False";
+                } else if (q.getCorrectAnswer() != null) {
+                    correctAnsText = q.getCorrectAnswer();
+                }
+            }
+
+            Map<String, Object> row = new HashMap<>();
+            row.put("qno", String.valueOf(i + 1));
+            row.put("question", q.getQuestion());
+            row.put("answer", userAns);
+            row.put("correctness", correct ? "Correct" : "Wrong");
+            row.put("correct_ans", correctAnsText);
+            paperRows.add(row);
+        }
 
         try {
             int userId = 2;
@@ -695,17 +723,24 @@ public class QuizPlayArea extends javax.swing.JFrame {
                 }
             }
         } catch (SQLException ex) {
+            AppLogger.logError("Failed to save quiz attempt for quizId=" + quizId, ex);
             ex.printStackTrace();
         }
 
+        AppLogger.logInfo("Quiz submitted: " + quizName + " - Score: " + scorePercentage + "% (" + correctCount + "/" + totalQuestions + ")");
+
         QuizFinished resultPanel = new QuizFinished(
-                this, attemptId, quizName, scorePercentage, correctCount, totalQuestions
+                this, attemptId, quizName, scorePercentage, correctCount, totalQuestions, paperRows
         );
         questionPanel.add(resultPanel, "result");
         questionPanelLayout.show(questionPanel, "result");
 
         nextBtn.setVisible(false);
         previousBtn.setVisible(false);
+    }
+
+    public static int calculateScorePercentage(int correctCount, int totalQuestions) {
+        return (totalQuestions > 0) ? (int) Math.round(((double) correctCount / totalQuestions) * 100) : 0;
     }
 
     public void closePlayArea() {
